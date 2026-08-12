@@ -328,26 +328,76 @@
 
   /* ---------- VISIT ---------- */
   .visit{text-align:center;}
-  .visit .wrap{max-width:640px;}
+  .visit .wrap{max-width:560px;}
   .visit h2{font-size:clamp(30px,4vw,42px);}
   .visit p{margin:18px 0 34px; font-size:16px;}
 
-  .zohoformwrap{
+  .contactform{
+    text-align:left;
     background:var(--paper);
     border:1px solid var(--line);
     border-radius:18px;
     box-shadow:var(--shadow);
-    overflow:hidden;
+    padding:36px 32px;
     margin:0 auto 44px;
   }
-  .zohoformwrap iframe{
-    width:100%;
-    height:640px;
-    border:none;
+  .formrow.two{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .field{margin-bottom:18px;}
+  .field label{
     display:block;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:8px;
   }
-  @media (max-width:600px){
-    .zohoformwrap iframe{height:720px;}
+  .field input,
+  .field textarea{
+    width:100%;
+    padding:13px 16px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:var(--cream);
+    font-family:'Karla', sans-serif;
+    font-size:15px;
+    color:var(--ink);
+    resize:vertical;
+  }
+  .field input:focus,
+  .field textarea:focus{
+    outline:none;
+    border-color:var(--clay-deep);
+  }
+  .field input::placeholder,
+  .field textarea::placeholder{color:#A79A85;}
+
+  .cf-submit{
+    width:100%;
+    padding:14px 26px;
+    border-radius:30px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--cream);
+    font-family:'Karla', sans-serif;
+    font-size:14.5px;
+    font-weight:600;
+    letter-spacing:0.03em;
+    cursor:pointer;
+    transition:transform .25s ease, background .25s ease;
+  }
+  .cf-submit:hover{background:var(--clay-deep); border-color:var(--clay-deep); transform:translateY(-1px);}
+
+  .cf-status{
+    text-align:center;
+    font-size:13.5px;
+    color:var(--olive-deep);
+    margin:16px 0 0;
+    min-height:1em;
+  }
+
+  @media (max-width:520px){
+    .formrow.two{grid-template-columns:1fr;}
+    .contactform{padding:28px 22px;}
   }
 
   .social{
@@ -498,15 +548,45 @@
     <div class="wrap reveal" data-reveal>
       <span class="eyebrow">Contact</span>
       <h2 style="margin-top:14px;">Questions? We're here.</h2>
-      <p>Send us a message directly, or reach us at <a href="mailto:contact@wrenives.com style="color:var(--clay-deep); text-decoration:none; border-bottom:1px solid var(--clay-deep);">contact@wrenives.com</a>.</p>
+      <p>Send us a message directly, or reach us at <a href="mailto:contact@wrenives.com" style="color:var(--clay-deep); text-decoration:none; border-bottom:1px solid var(--clay-deep);">contact@wrenives.com</a>.</p>
 
-      <div class="zohoformwrap">
-        <iframe
-          src="https://forms.zohopublic.com/contactwren1/form/WebsiteContactForm/formperma/N92ZMcYxYxqBdT9UVOPms1PYmRiOErll-o3cafBwEEA"
-          title="Wren &amp; Ives contact form"
-          loading="lazy">
-        </iframe>
-      </div>
+      <form
+        class="contactform"
+        id="wiContactForm"
+        action="https://forms.zohopublic.com/contactwren1/form/WebsiteContactForm/formperma/tJ2xFX0eY-cnZzRWUj3vjp7MsN5-Aq25ObcB1Ji5Xw0/htmlRecords/submit"
+        method="POST"
+        enctype="multipart/form-data"
+        accept-charset="UTF-8"
+        target="zfHiddenFrame">
+        <input type="hidden" name="zf_referrer_name" value="Wren &amp; Ives site">
+        <input type="hidden" name="zf_redirect_url" value="">
+        <input type="hidden" name="zc_gad" value="">
+
+        <div class="formrow two">
+          <div class="field">
+            <label for="cf-first">First name</label>
+            <input id="cf-first" type="text" name="Name_First" maxlength="255" required>
+          </div>
+          <div class="field">
+            <label for="cf-last">Last name</label>
+            <input id="cf-last" type="text" name="Name_Last" maxlength="255" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cf-email">Email</label>
+          <input id="cf-email" type="email" name="Email" maxlength="255" required>
+        </div>
+
+        <div class="field">
+          <label for="cf-message">Message</label>
+          <textarea id="cf-message" name="SingleLine" maxlength="255" rows="4" required></textarea>
+        </div>
+
+        <button type="submit" class="cf-submit">Send message</button>
+        <p class="cf-status" id="cfStatus" role="status"></p>
+      </form>
+      <iframe name="zfHiddenFrame" id="zfHiddenFrame" style="display:none;" title="form submission target"></iframe>
 
       <div class="social">
         <a href="#">Instagram</a>
@@ -545,6 +625,27 @@
   }, {threshold:0.2});
 
   document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+
+  // Contact form: submits to Zoho in a hidden iframe so the page never navigates away.
+  const cform = document.getElementById('wiContactForm');
+  const cstatus = document.getElementById('cfStatus');
+  const chiddenFrame = document.getElementById('zfHiddenFrame');
+  let cSubmitted = false;
+
+  if (cform && chiddenFrame) {
+    cform.addEventListener('submit', () => {
+      cSubmitted = true;
+      cstatus.textContent = 'Sending...';
+    });
+
+    chiddenFrame.addEventListener('load', () => {
+      if (cSubmitted) {
+        cstatus.textContent = "Thanks — we'll get back to you soon.";
+        cform.reset();
+        cSubmitted = false;
+      }
+    });
+  }
 </script>
 
 </body>
